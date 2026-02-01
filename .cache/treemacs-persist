@@ -1,0 +1,15 @@
+* Default
+** Book_Resources
+ - path :: /Volumes/Files/Book_Resources
+** Cpp
+ - path :: /Volumes/Files/Project/Cpp
+** Docker
+ - path :: /Volumes/Files/Project/Docker
+** python
+ - path :: /Volumes/Files/Project/python
+** 论文
+ - path :: /Volumes/Files/论文
+** Notes
+ - path :: /Volumes/Files/Notes
+** .emacs.d
+ - path :: ~/.emacs.d

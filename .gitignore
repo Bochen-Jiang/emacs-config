@@ -1,0 +1,11 @@
+# 忽略撤销历史 (主犯)
+undo-tree-history/
+# 忽略插件目录 (在 Linux 上自动重装)
+elpa/
+.local/
+.extension/
+# 忽略备份文件
+*~
+\#*\#
+# 忽略编译后的文件
+*.elc

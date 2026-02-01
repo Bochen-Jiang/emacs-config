@@ -1,0 +1,1908 @@
+;;; init.el --- Main Emacs configuration -*- lexical-binding: t -*-
+;;; Commentary:
+
+;;; Code:
+
+;; ========================================
+;; 基础设置和性能优化
+;; ========================================
+
+;; 版本检查
+(when (version< emacs-version "27.1")
+  (error "This configuration requires Emacs 27.1 or higher"))
+
+;; 性能优化
+(setq gc-cons-threshold (* 128 1024 1024))
+(setq read-process-output-max (* 4 1024 1024))
+
+;; 设置加载路径
+(add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
+
+;; 关闭启动画面
+(setq inhibit-startup-screen t
+      inhibit-startup-message t
+      inhibit-startup-echo-area-message t
+      initial-scratch-message "")
+
+;; ========================================
+;; 安全模块加载函数
+;; ========================================
+
+(defun safe-require (feature)
+  "安全加载模块，如果文件不存在则跳过"
+  (let ((file-path (expand-file-name (format "init-%s.el" feature) 
+                                    (expand-file-name "lisp" user-emacs-directory))))
+    (condition-case err
+        (if (file-exists-p file-path)
+            (progn
+              (require (intern (format "init-%s" feature)))
+              (message "✅ 加载模块: init-%s.el" feature))
+          (message "⚠️ 跳过模块: init-%s.el (文件不存在)" feature))
+      (error 
+       (message "❌ 加载失败: init-%s.el - %s" feature (error-message-string err))))))
+
+;; ========================================
+;; 模块加载顺序（安全版本）
+;; ========================================
+
+;; 1. 包管理器（必须最先加载）
+(safe-require 'packages)
+
+;; 2. 外观和基础功能
+(safe-require 'appearance)
+(safe-require 'completion)
+(safe-require 'editing)
+(safe-require 'navigation)
+
+;; 3. 项目和管理
+(safe-require 'project)
+(safe-require 'version-control)
+(safe-require 'window)
+
+;; 4. 开发工具
+(safe-require 'debugging)
+(safe-require 'python)
+(safe-require 'cpp)
+
+;; 5. 字体和UI
+(safe-require 'sfmono)
+
+;; ========================================
+;; 基础功能启用
+;; ========================================
+
+;; 显示行号
+(global-display-line-numbers-mode 1)
+
+;; 高亮当前行
+(global-hl-line-mode 1)
+
+;; 显示匹配括号
+(show-paren-mode 1)
+
+;; 自动括号匹配
+(electric-pair-mode 1)
+
+;; ========================================
+;; 自定义文件
+;; ========================================
+
+(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+(when (file-exists-p custom-file)
+  (load custom-file))
+
+;; ========================================
+;; 最终设置
+;; ========================================
+
+;; 恢复GC阈值
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (setq gc-cons-threshold (* 20 1024 1024))
+            (message "✨ Emacs 配置加载完成 - 版本 %s" emacs-version)))
+
+;; 服务器模式
+(when (require 'server nil t)
+  (unless (server-running-p)
+    (server-start)))
+
+(provide 'init)
+;;; init.el ends here;;; init.el --- Main Emacs configuration -*- lexical-binding: t -*-
+;;; Commentary:
+;; 模块化 Emacs 配置 - 主入口文件
+
+;;; Code:
+
+;; ========================================
+;; 性能优化和基础设置
+;; ========================================
+
+;; 版本检查
+(when (version< emacs-version "27.1")
+  (error "This configuration requires Emacs 27.1 or later"))
+
+;; 性能优化
+(setq gc-cons-threshold (* 128 1024 1024))
+(setq read-process-output-max (* 4 1024 1024))
+
+;; 设置加载路径
+(add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
+
+;; ========================================
+;; 模块加载顺序
+;; ========================================
+
+;; 1. 包管理器（必须最先加载）
+(require 'init-packages)
+
+;; 2. 外观配置
+(require 'init-appearance)
+
+;; 3. 编辑和导航
+(require 'init-editing)
+(require 'init-navigation)
+(require 'init-completion)
+
+;; 4. 项目管理
+(require 'init-project)
+(require 'init-version-control)
+(require 'init-window)
+
+;; 5. 开发环境
+(require 'init-debugging)
+(require 'init-python)
+(require 'init-cpp)
+
+;; 6. 字体和UI（最后加载）
+(require 'init-sfmono)
+(require 'init-ui)
+
+;; ========================================
+;; 自定义配置
+;; ========================================
+
+;; 自定义文件
+(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+(when (file-exists-p custom-file)
+  (load custom-file))
+
+;; ========================================
+;; 服务器模式
+;; ========================================
+
+(when (require 'server nil t)
+  (unless (server-running-p)
+    (server-start)))
+
+;; ========================================
+;; 启动完成消息
+;; ========================================
+
+(add-hook 'after-init-hook
+          (lambda ()
+            (setq gc-cons-threshold (* 20 1024 1024)) ; 恢复GC阈值
+            (message "✨ Emacs 配置加载完成 - 版本 %s" emacs-version)))
+
+(provide 'init)
+;;; init.el ends here;;; init.tl --- 我的 Emacs 初始化配置（基于文件树、Lisp 模块和核心逻辑）
+
+;; ====================== 1. 文件树管理（init-filetree.el 逻辑）======================
+;; 加载文件树管理模块，用于自动创建/加载目录结构
+(load (expand-file-name "init-filetree.el" user-emacs-directory) t t)
+
+;; ====================== 2. Lisp 模块加载（按功能分类）======================
+;; 应用初始化相关
+(load (expand-file-name "init-apprende.el" user-emacs-directory) t t)
+(load (expand-file-name "init-apprentice.el" user-emacs-directory) t t)
+(load (expand-file-name "init-completion.el" user-emacs-directory) t t)
+(load (expand-file-name "init-debugging.el" user-emacs-directory) t t)
+(load (expand-file-name "init-editing.el" user-emacs-directory) t t)
+(load (expand-file-name "init-elpa.el" user-emacs-directory) t t)
+(load (expand-file-name "init-navigation.el" user-emacs-directory) t t)
+(load (expand-file-name "init-project.el" user-emacs-directory) t t)
+(load (expand-file-name "init-sfmono.el" user-emacs-directory) t t)
+(load (expand-file-name "init-version-control.el" user-emacs-directory) t t)
+(load (expand-file-name "init-window.el" user-emacs-directory) t t)
+
+;; Python 开发支持
+(load (expand-file-name "init-python.el" user-emacs-directory) t t)
+
+;; 其他辅助模块
+(load (expand-file-name "init-ui.el" user-emacs-directory) t t)       ; UI 配置
+(load (expand-file-name "init-01-UI.el" user-emacs-directory) t t)    ; 基础 UI
+(load (expand-file-name "init-02-UI.el" user-emacs-directory) t t)    ; 扩展 UI
+
+
+;; ====================== 3. .emacs.d 核心逻辑（自定义、服务器模式）======================
+;; 自定义文件加载（用户自定义配置）
+(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+(when (file-exists-p custom-file)
+  (load custom-file))
+
+;; Emacs 服务器模式（后台运行，支持多窗口）
+(when (require 'server nil t)
+  (unless (server-running-p)
+    (server-start)))
+
+;; 提供 init 功能（供其他模块调用）
+(provide 'init)
+
+;; ====================== 结束 ======================
+;; init.tl ends here
+
+
+
+
+
+
+
+
+;;; -*- lexical-binding: t -*-
+(custom-set-variables
+ ;; custom-set-variables was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
+ '(package-selected-packages nil))
+(custom-set-faces
+ ;; custom-set-faces was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
+ '(aw-leading-char-face ((t (:foreground "#c800ff" :weight bold :height 2.5))))
+ '(aw-mode-line-face ((t (:inherit mode-line-emphasis :weight bold))))
+ '(rainbow-delimiters-base-error-face ((t (:foreground "#ff0000" :background "#2d1b3d" :weight ultra-bold))))
+ '(rainbow-delimiters-base-face ((t (:foreground "#c800ff" :weight bold))))
+ '(rainbow-delimiters-depth-1-face ((t (:foreground "#c800ff" :weight bold))))
+ '(rainbow-delimiters-depth-2-face ((t (:foreground "#a000cc" :weight bold))))
+ '(rainbow-delimiters-depth-3-face ((t (:foreground "#8000aa" :weight bold))))
+ '(rainbow-delimiters-depth-4-face ((t (:foreground "#600088" :weight bold))))
+ '(rainbow-delimiters-depth-5-face ((t (:foreground "#400066" :weight bold))))
+ '(rainbow-delimiters-depth-6-face ((t (:foreground "#200044" :weight bold))))
+ '(rainbow-delimiters-depth-7-face ((t (:foreground "#100022" :weight bold))))
+ '(rainbow-delimiters-depth-8-face ((t (:foreground "#080011" :weight bold))))
+ '(rainbow-delimiters-mismatched-face ((t (:foreground "#ff6b6b" :weight bold))))
+ '(rainbow-delimiters-unmatched-face ((t (:foreground "#ff0000" :weight bold)))))
+
+
+
+
+
+
+
+
+;;; init-appearance.el --- Appearance configuration -*- lexical-binding: t -*-
+;;; Commentary:
+;; 外观和主题配置
+
+;;; Code:
+
+;; 禁用启动画面
+(setq inhibit-startup-screen t
+      inhibit-startup-message t
+      inhibit-startup-echo-area-message t
+      initial-scratch-message "")
+
+;; Doom 主题
+(use-package doom-themes
+  :config
+  (load-theme 'doom-dark+ t)
+  (setq doom-themes-enable-bold t
+        doom-themes-enable-italic t)
+  (doom-themes-org-config))
+
+;; 模式行
+(use-package doom-modeline
+  :init (doom-modeline-mode 1)
+  :config
+  (setq doom-modeline-height 25
+        doom-modeline-bar-width 4
+        doom-modeline-time t))
+
+;; 基础显示设置
+(global-display-line-numbers-mode 1)
+(global-hl-line-mode 1)
+(show-paren-mode 1)
+(column-number-mode t)
+
+(provide 'init-appearance)
+;;; init-appearance.el ends here;;; init-appearance.el --- Visual appearance configuration -*- lexical-binding: t -*-
+;;; Commentary:
+;; 基于 Obsidian appearance.json 的外观配置
+;; theme: "obsidian"
+;; accentColor: "#c800ff"
+;; baseFontSize: 24
+
+;;; Code:
+
+;; ============================================
+;; 主题设置
+;; ============================================
+(use-package doom-themes
+  :ensure t
+  :config
+  ;; 全局设置
+  (setq doom-themes-enable-bold t
+        doom-themes-enable-italic t)
+  
+  ;; 加载深色主题（更适合紫色背景）
+  (load-theme 'doom-dracula t)  ; 使用更暗的主题作为基础
+  
+  ;; 自定义主题颜色
+  (setq doom-themes--colors
+        (append doom-themes--colors
+                '((bg         . "#1a1029")  ; 深紫色背景
+                  (bg-alt     . "#2d1b3d")  ; 稍亮的紫色
+                  (fg         . "#e0d6eb")  ; 浅紫色文本
+                  (fg-alt     . "#c8b4e0")  ; 稍暗的文本
+                  
+                  ;; 强调色
+                  (accent     . "#c800ff")  ; 紫色强调色
+                  (highlight  . "#d64cff")  ; 高亮紫色
+                  
+                  ;; 内置颜色覆盖
+                  (blue       . "#7aa6da")
+                  (dark-blue  . "#6688aa")
+                  (red        . "#ff6b6b")
+                  (dark-red   . "#cc5555")
+                  (green      . "#7fdb7f")
+                  (dark-green . "#55aa55")
+                  (yellow     . "#feca57")
+                  (dark-yellow . "#cc9944")
+                  (cyan       . "#4ecdc4")
+                  (dark-cyan  . "#33aaaa")
+                  (magenta    . "#ff7eee")
+                  (dark-magenta . "#cc66cc")
+                  (orange     . "#fd971f")
+                  (dark-orange . "#cc7733"))))
+  
+  ;; 重新应用自定义颜色
+  (doom-themes-set-faces 'user
+    `(default ((t (:background ,(doom-color 'bg) :foreground ,(doom-color 'fg)))))
+    `(hl-line ((t (:background ,(doom-color 'bg-alt)))))
+    `(mode-line ((t (:background ,(doom-color 'bg-alt) :foreground ,(doom-color 'fg)))))
+    `(mode-line-inactive ((t (:background ,(doom-color 'bg-alt) :foreground ,(doom-color 'fg-alt)))))
+    `(region ((t (:background ,(doom-color 'accent) :foreground "#ffffff"))))
+    `(show-paren-match ((t (:background ,(doom-color 'accent) :foreground "#ffffff")))))
+  
+  ;; 启用闪烁效果
+  (doom-themes-visual-bell-config)
+  
+  ;; 修正 org-mode 字体
+  (doom-themes-org-config))
+
+;; ============================================
+;; 强调色设置 (accentColor: "#c800ff")
+;; ============================================
+
+;; 光标颜色
+(set-cursor-color "#c800ff")
+
+;; 选中区域
+(set-face-attribute 'region nil' 
+                    :background "#c800ff" 
+                    :foreground "#ffffff")
+
+;; 当前行高亮
+(set-face-attribute 'hl-line nil 
+                    :background "#2d1b3d")
+
+;; 匹配括号
+(set-face-attribute 'show-paren-match nil 
+                    :background "#c800ff" 
+                    :foreground "#ffffff" 
+                    :weight 'bold)
+
+
+;; ============================================
+;; 基本外观设置
+;; ============================================
+
+;; 关闭启动画面
+(setq inhibit-startup-message t
+      inhibit-startup-echo-area-message t
+      initial-scratch-message nil)
+
+;; 显示行号
+(global-display-line-numbers-mode 1)
+(setq display-line-numbers-type 'relative)  ;; 相对行号
+
+;; 高亮当前行
+(global-hl-line-mode 1)
+
+;; 显示匹配括号
+(show-paren-mode 1)
+(setq show-paren-style 'mixed
+      show-paren-delay 0)
+
+;; 平滑滚动
+(setq scroll-margin 3
+      scroll-conservatively 101
+      scroll-preserve-screen-position t
+      auto-window-vscroll nil)
+
+;; 行间距
+(setq-default line-spacing 0.2)
+
+;; 窗口边距
+(setq-default left-margin-width 2
+              right-margin-width 2)
+
+;; ============================================
+;; 自定义深紫色背景
+;; ============================================
+
+;; 直接设置背景颜色（确保覆盖所有元素）
+(set-face-attribute 'default nil 
+                    :background "#1a1029"  ; 深紫色背景
+                    :foreground "#e0d6eb")  ; 浅紫色文本
+
+;; 模式行背景
+(set-face-attribute 'mode-line nil
+                    :background "#2d1b3d"  ; 稍亮的紫色
+                    :foreground "#e0d6eb"
+                    :box nil)
+
+(set-face-attribute 'mode-line-inactive nil
+                    :background "#231530"  ; 暗紫色
+                    :foreground "#a090b0"
+                    :box nil)
+
+;; 迷你缓冲区
+(set-face-attribute 'minibuffer-prompt nil
+                    :foreground "#c800ff"  ; 紫色提示
+                    :weight 'bold)
+
+;; 搜索结果高亮
+(set-face-attribute 'isearch nil
+                    :background "#c800ff"
+                    :foreground "#ffffff")
+
+(set-face-attribute 'lazy-highlight nil
+                    :background "#8a2be2"  ; 蓝紫色
+                    :foreground "#ffffff")
+
+;; ============================================
+;; 透明度设置（可选）
+;; ============================================
+
+(defun my/set-transparency (value)
+  "设置窗口透明度"
+  (interactive "n透明度 (0-100): ")
+  (set-frame-parameter nil 'alpha value))
+
+;; 默认透明度（取消注释启用）
+;; (set-frame-parameter nil 'alpha 95)
+;; (add-to-list 'default-frame-alist '(alpha . 95))
+
+;; ============================================
+;; 主题验证和修复
+;; ============================================
+
+(defun my/fix-theme-colors ()
+  "确保所有界面元素使用正确的颜色"
+  (interactive)
+  ;; 确保默认颜色
+  (set-face-background 'default "#1a1029")
+  (set-face-foreground 'default "#e0d6eb")
+  
+  ;; 修复可能被覆盖的面孔
+  (dolist (face (face-list))
+    (when (string-match-p "-face\\|-\\(mode\\|line\\)" (symbol-name face))
+      (unless (face-differs-from-default-p face)
+        (set-face-background face "#1a1029")
+        (set-face-foreground face "#e0d6eb"))))
+  
+  (message "主题颜色已修复"))
+
+;; 启动后运行修复
+(add-hook 'after-init-hook 'my/fix-theme-colors)
+
+(provide 'init-appearance)
+;;; init-appearance.el ends here
+
+
+
+
+
+
+
+;;; init-filetree.el --- File tree and project navigation -*- lexical-binding: t -*-
+;;; Commentary
+;;; Code:
+
+
+;; ========================================
+;; Treemacs - 文件树和项目导航
+;; ========================================
+
+(use-package treemacs
+  :ensure t
+  :defer t
+  :init
+  (with-eval-after-load 'winum
+    (define-key winum-keymap (kbd "M-0") #'treemacs-select-window))
+  :config
+  ;; 基本配置
+  (setq treemacs-collapse-dirs 3           ; 目录折叠级别
+        treemacs-deferred-git-apply-delay 0.5
+        treemacs-directory-name-top-level t
+        treemacs-display-in-side-window t   ; 在侧边窗口显示
+        treemacs-eldoc-display t            ; 显示eldoc信息
+        treemacs-file-event-delay 2000      ; 文件事件延迟
+        treemacs-file-follow-delay 0.2     ; 文件跟随延迟
+        treemacs-follow-after-init t       ; 初始化后跟随
+        treemacs-follow-mode t              ; 启用跟随模式
+        treemacs-git-command-pipe ""        ; git命令管道
+        treemacs-goto-tag-strategy 'refetch-index
+        treemacs-indentation 2             ; 缩进宽度
+        treemacs-indentation-string " "    ; 缩进字符串
+        treemacs-is-never-other-window nil
+        treemacs-max-git-entries 5000      ; 最大git条目
+        treemacs-missing-project-action 'ask ; 缺失项目动作
+        treemacs-no-png-images nil         ; 使用PNG图片
+        treemacs-no-delete-other-windows t ; 不删除其他窗口
+        treemacs-project-follow-cleanup nil
+        treemacs-persist-file (expand-file-name "treemacs-persist" user-emacs-directory)
+        treemacs-position 'left            ; 显示在左侧
+        treemacs-recenter-after-file-follow nil
+        treemacs-recenter-after-tag-follow nil
+        treemacs-show-cursor nil
+        treemacs-show-hidden-files t       ; 显示隐藏文件
+        treemacs-silent-filewatch nil
+        treemacs-silent-refresh nil
+        treemacs-sorting 'alphabetic-desc  ; 排序方式
+        treemacs-space-between-root-nodes t ; 根节点间距
+        treemacs-tag-follow-cleanup t
+        treemacs-tag-follow-delay 1.5
+        treemacs-width 35                  ; 宽度
+        treemacs-width-is-initially-locked nil
+        treemacs-workspace-switch-cleanup nil)
+  
+  ;; 自定义外观（匹配您的主题）
+  (set-face-attribute 'treemacs-root-face nil 
+                      :foreground "#c800ff" :weight 'bold :height 1.2)
+  (set-face-attribute 'treemacs-directory-face nil 
+                      :foreground "#a000cc" :weight 'bold)
+  (set-face-attribute 'treemacs-file-face nil 
+                      :foreground "#ffffff")
+  (set-face-attribute 'treemacs-git-unmodified-face nil 
+                      :foreground "#7fdb7f")
+  (set-face-attribute 'treemacs-git-modified-face nil 
+                      :foreground "#feca57")
+  (set-face-attribute 'treemacs-git-added-face nil 
+                      :foreground "#4ecdc4")
+  (set-face-attribute 'treemacs-git-renamed-face nil 
+                      :foreground "#96ceb4")
+  (set-face-attribute 'treemacs-git-ignored-face nil 
+                      :foreground "#a0a0a0")
+  (set-face-attribute 'treemacs-git-untracked-face nil 
+                      :foreground "#ff6b6b")
+  
+  (message "Treemacs 文件树系统加载完成"))
+
+;; ========================================
+;; Treemacs 扩展
+;; ========================================
+
+(use-package treemacs-projectile
+  :after (treemacs projectile)
+  :ensure t
+  :config
+  (treemacs-projectile-mode 1))
+
+(use-package treemacs-magit
+  :after (treemacs magit)
+  :ensure t)
+
+(use-package treemacs-tab-bar
+  :after treemacs
+  :ensure t
+  :config (treemacs-tab-bar-mode))
+
+;; ========================================
+;; Treemacs Icons（可选）
+;; ========================================
+
+(use-package treemacs-icons-dired
+  :after (treemacs dired)
+  :hook (dired-mode . treemacs-icons-dired-enable-once)
+  :ensure t)
+
+(use-package treemacs-all-the-icons
+  :after treemacs
+  :ensure t
+  :config
+  (treemacs-load-theme "all-the-icons"))
+
+;; ========================================
+;; 快捷键配置
+;; ========================================
+
+(use-package treemacs
+  :bind (:map global-map
+              ("M-0" . treemacs-select-window)
+              ("C-x t 1" . treemacs-delete-other-windows)
+              ("C-x t t" . treemacs)
+              ("C-x t B" . treemacs-bookmark)
+              ("C-x t C-t" . treemacs-find-file)
+              ("C-x t M-t" . treemacs-find-tag)
+              ("C-x t p" . treemacs-peek-mode)
+              ("C-x t r" . treemacs-rename)
+              ("C-x t c" . treemacs-create-file)
+              ("C-x t d" . treemacs-create-dir)
+              ("C-x t D" . treemacs-delete)
+              ("C-x t R" . treemacs-rename)
+              ("C-x t M-R" . treemacs-move)
+              ("C-x t C" . treemacs-copy)
+              ("C-x t P" . treemacs-copy-project)
+              ("C-x t T" . treemacs-toggle-show-dotfiles)
+              ("C-x t W" . treemacs-toggle-fixed-width)
+              ("C-x t w" . treemacs-toggle-width)
+              ("C-x t s" . treemacs-resize)
+              ("C-x t S" . treemacs-select-directory)
+              ("C-x t z" . treemacs-toggle)))
+
+(provide 'init-filetree)
+
+
+;;; init-filetree.el ends here
+
+
+
+
+
+;;; init-c-cpp.el --- C/C++ development configuration -*- lexical-binding: t -*-
+;;; Commentary:
+;; C/C++ å®Œæ•´å¼€å‘çŽ¯å¢ƒé…ç½®
+
+;;; Code:
+
+;; ============================================
+;; CC Mode åŸºç¡€é…ç½®
+;; ============================================
+(use-package cc-mode
+  :ensure nil
+  :mode (("\\.c\\'" . c-mode)
+         ("\\.h\\'" . c-mode)
+         ("\\.cpp\\'" . c++-mode)
+         ("\\.hpp\\'" . c++-mode)
+         ("\\.cc\\'" . c++-mode)
+         ("\\.cxx\\'" . c++-mode)
+         ("\\.hh\\'" . c++-mode))
+  :hook ((c-mode . lsp-deferred)
+         (c++-mode . lsp-deferred)
+         (c-mode-common . (lambda ()
+                            (c-set-style "linux")
+                            (setq c-basic-offset 4
+                                  tab-width 4
+                                  indent-tabs-mode nil))))
+  :config
+  ;; C/C++ ç¼©è¿›é£Žæ ¼
+  (setq c-default-style '((java-mode . "java")
+                          (awk-mode . "awk")
+                          (other . "linux")))
+  
+  ;; è‡ªåŠ¨æ¢è¡Œ
+  (setq c-auto-newline nil)
+  
+  ;; æ˜¾ç¤ºå‡½æ•°å
+  (which-function-mode 1))
+
+;; ============================================
+;; Modern C++ å­—ä½“é”å®š
+;; ============================================
+(use-package modern-cpp-font-lock
+  :hook (c++-mode . modern-c++-font-lock-mode)
+  :config
+  (setq modern-c++-font-lock-enabled t))
+
+;; ============================================
+;; CMake æ”¯æŒ
+;; ============================================
+(use-package cmake-mode
+  :mode (("CMakeLists\\.txt\\'" . cmake-mode)
+         ("\\.cmake\\'" . cmake-mode)))
+
+(use-package cmake-font-lock
+  :after cmake-mode
+  :hook (cmake-mode . cmake-font-lock-activate))
+
+;; ============================================
+;; LSP æœåŠ¡å™¨ï¼šclangdï¼ˆæŽ¨èï¼‰
+;; ============================================
+(use-package lsp-mode
+  :commands (lsp lsp-deferred)
+  :hook ((c-mode . lsp-deferred)
+         (c++-mode . lsp-deferred))
+  :init
+  (setq lsp-keymap-prefix "C-c l")
+  :config
+  ;; clangd é…ç½®
+  (setq lsp-clients-clangd-args
+        '("--background-index"
+          "--clang-tidy"
+          "--completion-style=detailed"
+          "--header-insertion=iwyu"
+          "--header-insertion-decorators"
+          "--pch-storage=memory"
+          "-j=4"
+          "--log=error"))
+  
+  ;; æ€§èƒ½ä¼˜åŒ–
+  (setq lsp-idle-delay 0.5
+        lsp-log-io nil
+        lsp-enable-file-watchers nil
+        lsp-enable-folding t
+        lsp-enable-symbol-highlighting t
+        lsp-enable-links t
+        lsp-signature-auto-activate t
+        lsp-signature-render-documentation t
+        lsp-headerline-breadcrumb-enable t
+        lsp-modeline-code-actions-enable t
+        lsp-modeline-diagnostics-enable t))
+
+;; ============================================
+;; LSP UI å¢žå¼º
+;; ============================================
+(use-package lsp-ui
+  :after lsp-mode
+  :hook (lsp-mode . lsp-ui-mode)
+  :bind (:map lsp-ui-mode-map
+              ("C-c l d" . lsp-ui-doc-show)
+              ("C-c l D" . lsp-ui-doc-hide)
+              ("C-c l i" . lsp-ui-imenu)
+              ("C-c l p" . lsp-ui-peek-find-definitions)
+              ("C-c l r" . lsp-ui-peek-find-references))
+  :config
+  (setq lsp-ui-doc-enable t
+        lsp-ui-doc-position 'at-point
+        lsp-ui-doc-delay 0.5
+        lsp-ui-doc-show-with-cursor t
+        lsp-ui-doc-show-with-mouse t
+        lsp-ui-doc-max-width 80
+        lsp-ui-doc-max-height 30
+        
+        lsp-ui-sideline-enable t
+        lsp-ui-sideline-show-hover t
+        lsp-ui-sideline-show-code-actions t
+        lsp-ui-sideline-show-diagnostics t
+        lsp-ui-sideline-update-mode 'line
+        
+        lsp-ui-peek-enable t
+        lsp-ui-peek-show-directory t
+        lsp-ui-peek-always-show t))
+
+;; ============================================
+;; ç¼–è¯‘å’Œè°ƒè¯•
+;; ============================================
+
+;; ç¼–è¯‘å‘½ä»¤
+(defun my/set-compile-command ()
+  "è®¾ç½®ç¼–è¯‘å‘½ä»¤"
+  (unless (file-exists-p "Makefile")
+    (set (make-local-variable 'compile-command)
+         (let ((file (file-name-nondirectory buffer-file-name)))
+           (format "%s -Wall -Wextra -std=c++17 -g %s -o %s"
+                   (if (eq major-mode 'c++-mode) "g++" "gcc")
+                   file
+                   (file-name-sans-extension file))))))
+
+(add-hook 'c-mode-common-hook 'my/set-compile-command)
+
+;; å¿«æ·ç¼–è¯‘
+(global-set-key (kbd "<f5>") 'compile)
+(global-set-key (kbd "<f6>") 'recompile)
+
+;; ============================================
+;; GDB è°ƒè¯•
+;; ============================================
+(setq gdb-many-windows t
+      gdb-show-main t)
+
+;; ============================================
+;; DAP è°ƒè¯•ï¼ˆDebug Adapter Protocolï¼‰
+;; ============================================
+(use-package dap-mode
+  :after lsp-mode
+  :commands dap-debug
+  :hook ((c-mode c++-mode) . dap-mode)
+  :config
+  (require 'dap-gdb-lldb)
+  
+  ;; GDB é…ç½®
+  (dap-gdb-lldb-setup)
+  
+  ;; å¿«æ·é”®
+  (dap-mode 1)
+  (dap-ui-mode 1)
+  (dap-tooltip-mode 1)
+  (tooltip-mode 1)
+  (dap-ui-controls-mode 1)
+  
+  ;; è°ƒè¯•æ¨¡æ¿
+  (dap-register-debug-template
+   "C++ Debug"
+   (list :type "cppdbg"
+         :request "launch"
+         :name "C++ Debug"
+         :program "${workspaceFolder}/a.out"
+         :cwd "${workspaceFolder}"
+         :MIMode "gdb"
+         :miDebuggerPath "/usr/bin/gdb")))
+
+;; ============================================
+;; ä»£ç ç‰‡æ®µ
+;; ============================================
+(use-package yasnippet
+  :hook (c-mode-common . yas-minor-mode)
+  :config
+  (yas-reload-all))
+
+(use-package yasnippet-snippets
+  :after yasnippet)
+
+;; ============================================
+;; å¤´æ–‡ä»¶è‡ªåŠ¨è¡¥å…¨
+;; ============================================
+(use-package company-c-headers
+  :after company
+  :config
+  (add-to-list 'company-backends 'company-c-headers)
+  (add-to-list 'company-c-headers-path-system "/usr/include/c++/11/")
+  (add-to-list 'company-c-headers-path-system "/usr/include/"))
+
+;; ============================================
+;; clang-format ä»£ç æ ¼å¼åŒ–
+;; ============================================
+(use-package clang-format
+  :bind (:map c-mode-base-map
+              ("C-c f" . clang-format-buffer)
+              ("C-c C-f" . clang-format-region)))
+
+;; ============================================
+;; å¿«æ·é”®
+;; ============================================
+(with-eval-after-load 'cc-mode
+  (define-key c-mode-base-map (kbd "C-c c") 'compile)
+  (define-key c-mode-base-map (kbd "C-c r") 'recompile)
+  (define-key c-mode-base-map (kbd "C-c d") 'gdb)
+  (define-key c-mode-base-map (kbd "C-c C-c") 'comment-region)
+  (define-key c-mode-base-map (kbd "C-c C-u") 'uncomment-region))
+
+;; ============================================
+;; .clangd é…ç½®æ–‡ä»¶ç¤ºä¾‹
+;; ============================================
+;; åœ¨é¡¹ç›®æ ¹ç›®å½•åˆ›å»º .clangd æ–‡ä»¶ï¼š
+;; 
+;; CompileFlags:
+;;   Add:
+;;     - "-std=c++17"
+;;     - "-Wall"
+;;     - "-Wextra"
+;; Diagnostics:
+;;   ClangTidy:
+;;     Add:
+;;       - modernize-*
+;;       - readability-*
+;;     Remove:
+;;       - modernize-use-trailing-return-type
+
+(provide 'init-c-cpp)
+;;; init-c-cpp.el ends here
+
+
+
+
+;;; init-packages.el --- Package management -*- lexical-binding: t -*-
+;;; Commentary:
+;; 包管理器配置
+
+;;; Code:
+
+(require 'package)
+
+;; 包源设置
+(setq package-archives '(("melpa" . "https://melpa.org/packages/")
+                         ("gnu" . "https://elpa.gnu.org/packages/")
+                         ("nongnu" . "https://elpa.nongnu.org/nongnu/")))
+
+(package-initialize)
+
+;; 安装 use-package
+(unless (package-installed-p 'use-package)
+  (package-refresh-contents)
+  (package-install 'use-package))
+
+(require 'use-package)
+(setq use-package-always-ensure t)
+
+(provide 'init-packages)
+;;; init-packages.el ends here
+
+
+
+
+
+
+
+
+
+
+
+
+;;; init-completion.el --- Code completion -*- lexical-binding: t -*-
+;;; Commentary:
+;; 代码补全配置
+
+;;; Code:
+
+;; ============================================
+;; Company 补全框架
+;; ============================================
+(use-package company
+  :ensure t
+  :init (global-company-mode)
+  :config
+  (setq company-minimum-prefix-length 1) ; 只需敲 1 个字母就开始进行自动补全
+  (setq company-tooltip-align-annotations t)
+  (setq company-idle-delay 0.0)
+  (setq company-show-numbers t) ;; 给选项编号 (按快捷键 M-1、M-2 等等来进行选择).
+  (setq company-selection-wrap-around t)
+  (setq company-transformers '(company-sort-by-occurrence)))
+ ; 根据选择的频率进行排序，读者如果不喜欢可以去掉
+
+
+;; ============================================
+;; Company 图标
+(use-package company-box
+  :ensure t
+  :if window-system
+  :hook (company-mode . company-box-mode))
+
+
+;; ============================================
+;; companytabNine
+;; ============================================
+(use-package company-tabnine
+  :ensure t
+  :init (add-to-list 'company-backends #'company-tabnine))
+
+
+;; ============================================
+;; Ivy/Counsel/Swiper
+;; ============================================
+
+(use-package ivy
+  :ensure t
+  :diminish
+  :config
+  (ivy-mode 1)
+  
+  ;; 模糊匹配配置（关键！）
+  (setq ivy-re-builders-alist
+        '((counsel-find-file . ivy--regex-fuzzy)  ; 文件查找用模糊匹配
+          (t . ivy--regex-plus)))                 ; 其他用正则匹配
+  
+  ;; 通用配置
+  (setq ivy-use-virtual-buffers t
+        ivy-count-format "(%d/%d) "
+        ivy-height 15
+        ivy-initial-inputs-alist nil  ; 不自动添加^
+        ivy-use-selectable-prompt t    ; 可选择提示符
+        ivy-use-selectable-prompt t)
+  
+  ;; 动作配置
+  (ivy-set-actions
+   'counsel-find-file
+   '(("d" (lambda (x) (delete-file x)) "删除文件")
+     ("r" (lambda (x) (rename-file x)) "重命名文件")
+     ("c" (lambda (x) (copy-file x)) "复制文件")))
+  
+  (message "Ivy 文件过滤系统加载完成"))
+
+;; ========================================
+;; Counsel 文件操作命令
+;; ========================================
+
+(use-package counsel
+  :ensure t
+  :after ivy
+  :bind (("C-x C-f" . counsel-find-file)        ; 智能文件查找
+         ("C-x C-r" . counsel-recentf)          ; 最近文件
+         ("C-x C-d" . counsel-dired)            ; 目录浏览
+         ("C-x b" . counsel-switch-buffer)      ; 缓冲区切换
+         ("C-x C-b" . counsel-ibuffer)          ; 增强缓冲区列表
+         :map counsel-find-file-map            ; 文件查找特殊键位
+         ("C-l" . counsel-up-directory)         ; 返回上级目录
+         ("C-h" . counsel-find-file-cd)        ; 切换目录
+         ("C-j" . ivy-next-line)               ; 下一行
+         ("C-k" . ivy-previous-line))          ; 上一行
+  :config
+  ;; 文件查找忽略模式
+  (setq counsel-find-file-ignore-regexp
+        (concat "\\(?:\\`[#.]\\)\\|"           ; 隐藏文件
+                "\\(?:\\`.+?\\'\\)\\|"         ; 临时文件
+                "\\(?:\\`__pycache__\\'\\)"))  ; Python缓存
+  
+  ;; 启用文件预览
+  (setq counsel-find-file-at-point t)
+  (message "Counsel 文件命令加载完成"))
+
+;; ========================================
+;; 文件搜索增强
+;; ========================================
+
+(use-package counsel-fd
+  :ensure t
+  :after counsel
+  :config
+  (setq counsel-fd-args
+        '("--hidden" "--no-ignore" "--type" "f")))
+
+;; ========================================
+;; 项目内文件查找
+;; ========================================
+
+(use-package counsel-projectile
+  :ensure t
+  :after (counsel projectile)
+  :bind (("C-x p f" . counsel-projectile-find-file)  ; 项目内文件
+         ("C-x p g" . counsel-projectile-grep))       ; 项目内搜索
+  :config
+  (counsel-projectile-mode 1))
+
+(provide 'init-completion)
+
+(use-package swiper
+  :bind (("C-s" . swiper)
+         ("C-r" . swiper-backward)))
+
+;; ============================================
+;; 项目管理
+;; ============================================
+(use-package projectile
+  :diminish
+  :init (projectile-mode +1)
+  :bind-keymap ("C-c p" . projectile-command-map)
+  :config
+  (setq projectile-project-search-path '("~/Projects/" "~/Code/" "~/workspace/")
+        projectile-completion-system 'ivy
+        projectile-enable-caching t
+        projectile-indexing-method 'alien
+        projectile-sort-order 'recentf))
+
+(use-package counsel-projectile
+  :after (counsel projectile)
+  :init (counsel-projectile-mode))
+
+;; ============================================
+;; Treemacs 文件树
+;; ============================================
+(use-package treemacs
+  :bind (("M-0" . treemacs-select-window)
+         ("C-x t t" . treemacs)
+         ("C-x t C-t" . treemacs-find-file))
+  :config
+  (setq treemacs-width 30
+        treemacs-follow-mode t
+        treemacs-filewatch-mode t
+        treemacs-fringe-indicator-mode t
+        treemacs-show-hidden-files t))
+
+(use-package treemacs-projectile
+  :after (treemacs projectile))
+
+(use-package treemacs-magit
+  :after (treemacs magit))
+
+(use-package lsp-treemacs
+  :after (lsp-mode treemacs)
+  :commands lsp-treemacs-errors-list)
+
+(provide 'init-completion)
+
+
+;; ===============================================
+;; amx meta命令显示历史
+;; ===============================================
+
+(use-package amx
+  :ensure t
+  :config
+  (amx-mode 1)
+  ;; 保存历史记录到文件
+  (setq amx-save-file (expand-file-name "amx-items" user-emacs-directory))
+  ;; 自定义提示符
+  (setq amx-prompt-string "M-x ")
+  ;; 显示快捷键绑定
+  (setq amx-show-key-bindings t)
+  ;; 历史记录长度
+  (setq amx-history-length 100)
+  ;; 启用初始化延迟加载（性能优化）
+  (setq amx-backend 'initials))
+
+;;; Marginalia 详细配置
+
+(use-package marginalia
+  :ensure t
+  :after (ivy counsel)
+  :init
+  ;; 全局启用
+  (marginalia-mode 1)
+  :config
+  ;; 核心配置
+  (setq marginalia-annotators
+        '(marginalia-annotators-heavy 
+          marginalia-annotators-light 
+          marginalia-annotators-harmless)
+        marginalia-align 'right
+        marginalia-field-width 120
+        marginalia-separator " │ "
+        marginalia-max-relative-age 86400)  ; 显示相对时间（秒）
+  
+  ;; 自定义注解器
+  (defun marginalia-annotate-buffer-mode (cand)
+    "注解缓冲区模式"
+    (when-let ((buffer (get-buffer cand)))
+      (marginalia--fields
+       ("Mode" (propertize (symbol-name (buffer-local-value 'major-mode buffer))
+                           'face 'font-lock-type-face)))))
+  
+  (defun marginalia-annotate-file-time (cand)
+    "注解文件修改时间"
+    (when-let ((file (and (file-exists-p cand) cand)))
+      (marginalia--fields
+       ("Modified" (format-time-string "%Y-%m-%d %H:%M" 
+                                      (file-attribute-modification-time 
+                                       (file-attributes file)))))))
+  
+  ;; 注册自定义注解器
+  (add-to-list 'marginalia-annotator-registry
+               '(buffer-mode marginalia-annotate-buffer-mode))
+  (add-to-list 'marginalia-annotator-registry
+               '(file-time marginalia-annotate-file-time))
+  
+  ;; 自定义注解器顺序
+  (setq marginalia-annotator-registry
+        '((file-size . marginalia-annotate-file-size)
+          (file-time . marginalia-annotate-file-time)
+          (buffer-mode . marginalia-annotate-buffer-mode)
+          (marginalia-default-annotators)))
+  
+  ;; 按键绑定
+  (define-key minibuffer-local-map (kbd "M-m") 'marginalia-cycle)
+  
+  (message "Marginalia 注解系统已启用 - 在minibuffer中显示详细信息"))
+
+;; ===================================
+;; highlight-symbol
+;; ===================================
+
+(use-package highlight-symbol
+  :ensure t
+  :init (highlight-symbol-mode)
+  :bind ("<f3>" . highlight-symbol)) ;; 按下 F3 键就可高亮当前符号
+
+;; ====================================
+;; rainbow-delimiters
+;; ===================================
+
+
+(use-package rainbow-delimiters
+  :ensure t
+  :init
+  ;; 预加载设置
+  (setq rainbow-delimiters-max-face-count 10
+        rainbow-delimiters-outermost-only-face-count 1)
+  :hook ((prog-mode . rainbow-delimiters-mode)        ; 编程模式
+         (emacs-lisp-mode . rainbow-delimiters-mode)  ; Lisp模式
+         (lisp-interaction-mode . rainbow-delimiters-mode))  ; Lisp交互模式
+  :config
+  ;; 核心配置
+  (setq rainbow-delimiters-max-face-count 8           ; 最大颜色深度
+        rainbow-delimiters-outermost-only-face-count 1 ; 最外层样式
+        rainbow-delimiters-outermost-only t           ; 仅最外层高亮
+        rainbow-delimiters-user-face-count 8)          ; 用户定义颜色数量
+  
+  ;; 自定义颜色方案（匹配您的 Obsidian 主题）
+  (custom-set-faces
+   ;; 深度颜色（从亮到暗的紫色渐变）
+   `(rainbow-delimiters-depth-1-face 
+     ((t (:foreground "#c800ff" :weight bold))))      ; 最亮紫色
+   `(rainbow-delimiters-depth-2-face 
+     ((t (:foreground "#a000cc" :weight bold))))
+   `(rainbow-delimiters-depth-3-face 
+     ((t (:foreground "#8000aa" :weight bold))))
+   `(rainbow-delimiters-depth-4-face 
+     ((t (:foreground "#600088" :weight bold))))
+   `(rainbow-delimiters-depth-5-face 
+     ((t (:foreground "#400066" :weight bold))))
+   `(rainbow-delimiters-depth-6-face 
+     ((t (:foreground "#200044" :weight bold))))
+   `(rainbow-delimiters-depth-7-face 
+     ((t (:foreground "#100022" :weight bold))))
+   `(rainbow-delimiters-depth-8-face 
+     ((t (:foreground "#080011" :weight bold))))
+   
+   ;; 特殊括号样式
+   `(rainbow-delimiters-base-error-face 
+     ((t (:foreground "#ff0000" :background "#2d1b3d" :weight ultra-bold))))
+   `(rainbow-delimiters-base-face 
+     ((t (:foreground "#c800ff" :weight bold))))
+   `(rainbow-delimiters-mismatched-face 
+     ((t (:foreground "#ff6b6b" :weight bold))))
+   `(rainbow-delimiters-unmatched-face 
+     ((t (:foreground "#ff0000" :weight bold)))))
+  
+  ;; 模式特定的颜色配置
+  (defun my/setup-rainbow-delimiters ()
+    "根据模式设置不同的括号颜色"
+    (cond
+     ((derived-mode-p 'emacs-lisp-mode)
+      (setq rainbow-delimiters-colors 
+            '("#c800ff" "#a000cc" "#8000aa" "#600088")))
+     ((derived-mode-p 'python-mode)
+      (setq rainbow-delimiters-colors 
+            '("#c800ff" "#a000cc" "#8000aa")))
+     (t
+      (setq rainbow-delimiters-colors 
+            '("#c800ff" "#a000cc" "#8000aa" "#600088" "#400066")))))
+  
+  (add-hook 'rainbow-delimiters-mode-hook 'my/setup-rainbow-delimiters)
+  
+  ;; 与其他插件的集成
+  (defun rainbow-delimiters-highlight-matching ()
+    "高亮匹配的括号对"
+    (when rainbow-delimiters-mode
+      (rainbow-delimiters-highlight-matching-bracket)))
+  
+  (add-hook 'post-command-hook 'rainbow-delimiters-highlight-matching)
+  
+  (message "Rainbow Delimiters 括号颜色高亮已启用"))
+
+;;; init-completion.el ends here
+
+
+
+
+;;; init-debugging.el --- debugging configuration -*- lexical-binding: t -*-
+
+;;; DAP Mode 详细配置
+;;; Commentary:
+;;; Code:
+
+(use-package dap-mode
+  :ensure t
+  :after (lsp-mode projectile)
+  :diminish
+  :init
+  ;; 预加载设置
+  (setq dap-auto-configure-mode t
+        dap-print-io t)
+  :bind (;; 调试控制
+         ("C-c d d" . dap-debug)                    ; 启动调试
+         ("C-c d b" . dap-breakpoint-toggle)        ; 切换断点
+         ("C-c d c" . dap-continue)                 ; 继续
+         ("C-c d n" . dap-next)                     ; 下一步
+         ("C-c d i" . dap-step-in)                  ; 步入
+         ("C-c d o" . dap-step-out)                 ; 步出
+         ("C-c d p" . dap-pause)                    ; 暂停
+         ("C-c d r" . dap-restart)                  ; 重启
+         ("C-c d s" . dap-stop)                     ; 停止
+         ("C-c d h" . dap-hydra)                    ; 调试菜单
+         ("C-c d l" . dap-ui-locals)                ; 局部变量
+         ("C-c d w" . dap-ui-watches)               ; 监视表达式
+         ("C-c d e" . dap-ui-expressions)           ; 表达式
+         ("C-c d B" . dap-ui-breakpoints)           ; 断点列表
+         ("C-c d S" . dap-ui-sessions)              ; 会话列表
+         ("<f5>" . dap-debug)                       ; F5 启动调试
+         ("<f9>" . dap-breakpoint-toggle)           ; F9 切换断点
+         ("<f10>" . dap-next)                       ; F10 下一步
+         ("<f11>" . dap-step-in)                    ; F11 步入
+         ("S-<f11>" . dap-step-out)                 ; Shift+F11 步出
+         ("<f12>" . dap-continue))                  ; F12 继续
+  :config
+  ;; 核心配置
+  (setq dap-output-window-min-height 15
+        dap-output-window-max-height 25
+        dap-auto-configure-features '(sessions locals breakpoints expressions)
+        dap-auto-show-output t
+        dap-inhibit-io t
+        dap-restart-timeout 15
+        dap-print-io t
+        dap-external-terminal '("xterm" "-e")
+        dap-default-terminal-kind "integrated")
+  
+  ;; UI 配置
+  (setq dap-ui-buffer-configurations
+        '((locals . ((side . right) (slot . 1) (window-width . 0.20)))
+          (breakpoints . ((side . right) (slot . 2) (window-width . 0.20)))
+          (expressions . ((side . right) (slot . 3) (window-width . 0.20)))
+          (sessions . ((side . right) (slot . 4) (window-width . 0.20)))))
+  
+  ;; 自定义外观
+  (custom-set-faces
+   '(dap-ui-pending-breakpoint-face ((t (:background "#c800ff" :foreground "#ffffff"))))
+   '(dap-ui-verified-breakpoint-face ((t (:background "#ff6b6b" :foreground "#ffffff"))))
+   '(dap-ui-session-running-face ((t (:foreground "#4ecdc4" :weight bold))))
+   '(dap-ui-session-terminated-face ((t (:foreground "#a0a0a0"))))
+   '(dap-ui-compile-errline ((t (:background "#ff6b6b" :foreground "#ffffff"))))
+   '(dap-ui-log-message-face ((t (:foreground "#feca57"))))
+   '(dap-ui-inspect-value-face ((t (:foreground "#96ceb4" :weight bold)))))
+  
+  ;; 加载调试适配器
+  (require 'dap-python)
+  (require 'dap-cpptools)
+  (require 'dap-lldb)
+  (require 'dap-gdb-lldb)
+  (require 'dap-node)
+  (require 'dap-chrome)
+  (require 'dap-firefox)
+  (require 'dap-dlv-go)
+  (require 'dap-haskell)
+  (require 'dap-java)
+  (require 'dap-php)
+  (require 'dap-ruby)
+  
+  ;; 语言特定配置
+  (dap-register-debug-template
+   "Python :: Run Current File"
+   (list :type "python"
+         :args ""
+         :cwd nil
+         :module nil
+         :program (or (buffer-file-name) "")
+         :request "launch"
+         :name "Python :: Run Current File"))
+  
+  (dap-register-debug-template
+   "Python :: Run with Arguments"
+   (list :type "python"
+         :args (read-string "Arguments: ")
+         :cwd nil
+         :module nil
+         :program (or (buffer-file-name) "")
+         :request "launch"
+         :name "Python :: Run with Arguments"))
+  
+  (dap-register-debug-template
+   "C++ :: Run Executable"
+   (list :type "cppdbg"
+         :request "launch"
+         :name "C++ :: Run"
+         :program (read-file-name "Executable: ")
+         :args ""
+         :cwd (file-name-directory (buffer-file-name))))
+  
+  ;; 与 projectile 集成
+  (defun dap-debug-project ()
+    "调试当前项目"
+    (interactive)
+    (when (projectile-project-p)
+      (let ((default-directory (projectile-project-root)))
+        (call-interactively 'dap-debug))))
+  
+  ;; 调试配置
+  (defun my/dap-setup-python ()
+    "设置 Python 调试配置"
+    (setq dap-python-executable "python3"
+          dap-python-default-debug-port 5678))
+  
+  (defun my/dap-setup-cpp ()
+    "设置 C++ 调试配置"
+    (setq dap-cpptools-debug-program '("/path/to/cpptools/extension/debugAdapters/bin/OpenDebugAD7")))
+  
+  ;; 模式钩子
+  (add-hook 'python-mode-hook 'my/dap-setup-python)
+  (add-hook 'c++-mode-hook 'my/dap-setup-cpp)
+  (add-hook 'c-mode-hook 'my/dap-setup-cpp)
+  
+  ;; 自动配置
+  (dap-auto-configure-mode 1)
+  
+  (message "DAP Mode 调试系统已启用 - 使用 C-c d 访问调试命令"))
+
+;;; init-debugging.el ends here
+
+
+
+
+
+;;; init-editing.el --- Editing enhancements configuration -*- lexical-binding: t
+;;; Commentary:
+
+;;; Code:
+
+
+
+
+;; ========================================
+;; 撤销系统增强
+;; ========================================
+
+;; Undo-Tree - 可视化撤销历史
+(use-package undo-tree
+  :ensure t
+  :diminish undo-tree-mode
+  :config
+  (global-undo-tree-mode 1)  ; 全局启用
+  
+  ;; 基本配置
+  (setq undo-tree-visualizer-timestamps t    ; 显示时间戳
+        undo-tree-visualizer-diff t         ; 显示差异
+        undo-tree-auto-save-history t      ; 自动保存历史
+        undo-tree-history-directory-alist  ; 历史文件目录
+        `(("." . ,(expand-file-name "undo-tree-history" user-emacs-directory))))
+  
+  ;; 键盘绑定
+  (global-set-key (kbd "C-x u") 'undo-tree-visualize)  ; 可视化界面
+  (global-set-key (kbd "C-_") 'undo-tree-undo)        ; 撤销
+  (global-set-key (kbd "M-_") 'undo-tree-redo)        ; 重做
+  
+  (message "Undo-Tree 可视化撤销系统加载完成"))
+
+;; ========================================
+;; 其他编辑增强
+;; ========================================
+
+;; 自动括号匹配增强
+(electric-pair-mode t)
+(setq electric-pair-pairs '(
+                            (?\" . ?\")
+                            (?\{ . ?\})
+                            ))
+
+;; 自动保存
+(use-package auto-save
+  :config
+  (auto-save-enable)
+  (setq auto-save-slient t))
+
+(provide 'init-editing)
+
+;;; init-editing.el ends here
+
+
+
+
+
+
+;;; init-navigation.el --- Navigation enhancements configuration -*- lexical-binding: t -*-
+;;; Commentary:
+
+;; Code:
+
+;; ========================================
+;; Avy - 快速字符跳转
+;; ========================================
+
+(use-package avy
+  :ensure t
+  :bind (("C-;" . avy-goto-char)           ; 跳转到字符
+         ("C-'" . avy-goto-char-2)        ; 跳转到两个字符组合
+         ("M-g f" . avy-goto-line)        ; 跳转到行
+         ("M-g w" . avy-goto-word-1)      ; 跳转到单词
+         ("M-g e" . avy-goto-word-0))     ; 跳转到单词开头
+  :config
+  ;; 基本配置
+  (setq avy-all-windows 'all-frames       ; 在所有窗口和框架中搜索
+        avy-style 'at-full                ; 跳转样式：在完整单词处
+        avy-keys '(?a ?s ?d ?f ?g ?h ?j ?k ?l)  ; 使用home row键位
+        avy-background t                   ; 显示背景高亮
+        avy-case-fold-search t             ; 忽略大小写
+        avy-timeout-seconds 0.3)          ; 超时时间
+  
+  ;; 自定义外观（匹配您的主题）
+  (set-face-attribute 'avy-background-face nil 
+                      :background "#2d1b3d" :foreground "#c800ff")
+  (set-face-attribute 'avy-lead-face nil 
+                      :background "#c800ff" :foreground "#ffffff" :weight 'bold)
+  (set-face-attribute 'avy-lead-face-0 nil 
+                      :background "#a000cc" :foreground "#ffffff")
+  (set-face-attribute 'avy-lead-face-1 nil 
+                      :background "#8000aa" :foreground "#ffffff")
+  (set-face-attribute 'avy-lead-face-2 nil 
+                      :background "#600088" :foreground "#ffffff")
+  
+  (message "Avy 快速跳转系统加载完成"))
+
+;; ========================================
+;; Avy 与其他插件的集成
+;; ========================================
+
+;; 与 Ivy 集成
+(use-package avy-zap
+  :ensure t
+  :after (avy ivy)
+  :bind (("M-z" . avy-zap-to-char)        ; 删除到字符
+         ("M-Z" . avy-zap-up-to-char)))   ; 删除直到字符
+
+;; 与 Counsel 集成
+(with-eval-after-load 'counsel
+  (defun counsel-avy-action (x)
+    "使用 avy 选择 counsel 结果"
+    (avy-action-goto x))
+  
+  (ivy-add-actions 'counsel-find-file
+                   '(("j" counsel-avy-action "avy跳转"))))
+
+;; ========================================
+;; 其他导航增强
+;; ========================================
+
+;; 快速括号跳转
+(use-package avy-goto-char
+  :ensure t
+  :after avy
+  :bind (("M-g c" . avy-goto-char)))
+
+;; 快速单词跳转
+(use-package avy-goto-word
+  :ensure t
+  :after avy
+  :bind (("M-g w" . avy-goto-word-1)))
+
+(provide 'init-navigation)
+
+;;; init-navigation.el ends here
+
+
+
+
+
+
+
+;;; init-project.el --- Project management configuration -*- lexical-binding: t -*-
+;;; Commentary:
+
+;;; Code:
+
+
+;; ========================================
+;; Projectile - 项目管理
+;; ========================================
+
+(use-package projectile
+  :ensure t
+  :bind (("C-c p" . projectile-command-map))
+  :config
+  (setq projectile-mode-line "Projectile")
+  (setq projectile-track-known-projects-automatically nil))
+
+(use-package counsel-projectile
+  :ensure t
+  :after (projectile)
+  :init (counsel-projectile-mode))
+
+
+
+
+;;; init-project.el ends here
+
+
+
+
+
+;;; init-sfmono.el --- SF Mono 字体专用配置 -*- lexical-binding: t -*-
+;;; Commentary:
+
+;;; Code:
+
+;; ============================================
+;; SF Mono 字体配置
+;; ============================================
+
+(defun setup-sf-mono-font ()
+  "配置 SF Mono 字体"
+  (interactive)
+  
+  (let ((sf-mono-variants
+         '("SF Mono"                    ; 首选
+           "SF Mono Regular"            ; 常规体
+           "SFMono-Regular"             ; 系统名称
+           "SFMono Nerd Font"           ; Nerd Font 版本
+           "SF Mono Light"              ; 细体
+           "SF Pro Text"                ; 备选
+           "San Francisco Mono")))      ; 全称
+    
+    (catch 'font-found
+      (dolist (font sf-mono-variants)
+        (when (find-font (font-spec :name font))
+          (message "🎯 使用 SF Mono 字体: %s" font)
+          
+          ;; 设置默认字体
+          (set-face-attribute 'default nil
+                              :family font
+                              :height 130    ; 13pt (推荐大小)
+                              :weight 'normal)
+          
+          ;; 设置固定宽度字体
+          (set-face-attribute 'fixed-pitch nil
+                              :family font
+                              :height 130)
+          
+          ;; 设置可变宽度字体（使用相同的字体）
+          (set-face-attribute 'variable-pitch nil
+                              :family font
+                              :height 130)
+          
+          (throw 'font-found t))))
+      
+      ;; 如果没找到 SF Mono，使用备选字体
+      (message "⚠️ SF Mono 未找到，使用备选字体")
+      (set-face-attribute 'default nil
+                          :family "Menlo"
+                          :height 130))))
+
+;; ============================================
+;; 深紫色主题配置（匹配 SF Mono）
+;; ============================================
+
+(defun setup-sfmono-theme ()
+  "为 SF Mono 优化的深紫色主题"
+  
+  ;; 基础颜色
+  (set-face-background 'default "#1a1029")   ; 深紫色背景
+  (set-face-foreground 'default "#e8dff5")   ; 更亮的紫色文本（更适合 SF Mono）
+  
+  ;; 光标和选区
+  (set-cursor-color "#c800ff")
+  (set-face-attribute 'region nil
+                      :background "#c800ff"
+                      :foreground "#ffffff")
+  
+  ;; 当前行高亮
+  (set-face-attribute 'hl-line nil
+                      :background "#2d1b3d")
+  
+  ;; 模式行
+  (set-face-attribute 'mode-line nil
+                      :background "#2d1b3d"
+                      :foreground "#e8dff5"
+                      :box nil)
+  
+  (set-face-attribute 'mode-line-inactive nil
+                      :background "#231530"
+                      :foreground "#a090b0"
+                      :box nil)
+  
+  ;; 匹配括号
+  (set-face-attribute 'show-paren-match nil
+                      :background "#c800ff"
+                      :foreground "#ffffff"
+                      :weight 'bold)
+  
+  (message "🎨 SF Mono 深紫色主题已应用"))
+
+;; ============================================
+;; 字体调试和工具
+;; ============================================
+
+(defun sfmono-font-info ()
+  "显示 SF Mono 字体信息"
+  (interactive)
+  (message "字体: %s, 大小: %s, 权重: %s"
+           (face-attribute 'default :family)
+           (face-attribute 'default :height)
+           (face-attribute 'default :weight)))
+
+(defun sfmono-test-ligatures ()
+  "测试 SF Mono 字体显示效果"
+  (interactive)
+  (with-current-buffer (get-buffer-create "*SF Mono Test*")
+    (erase-buffer)
+    (insert "=== SF Mono 字体测试 ===\n\n")
+    (insert "等宽测试: iii lll mmm www\n")
+    (insert "符号测试: -> => :: === != <= >=\n")
+    (insert "括号测试: () [] {} <>\n")
+    (insert "编程测试: function() { return value; }\n")
+    (insert "数学测试: 1 + 2 * 3 / 4 = 2.5\n")
+    (switch-to-buffer (current-buffer))))
+
+;; ============================================
+;; 应用配置
+;; ============================================
+
+(defun setup-sfmono-complete ()
+  "完整的 SF Mono 配置"
+  (interactive)
+  (setup-sf-mono-font)
+  (setup-sfmono-theme)
+  (message "✨ SF Mono 配置完成"))
+
+;; 启动时应用
+(add-hook 'after-init-hook 'setup-sfmono-complete)
+
+;; ============================================
+;; 快捷键
+;; ============================================
+;;; init-sfmono.el --- SF Mono font configuration -*- lexical-binding: t -*-
+;;; Commentary:
+;; SF Mono 字体配置
+
+;;; Code:
+
+(defun setup-sf-mono-font ()
+  "设置 SF Mono 字体"
+  (when (display-graphic-p)
+    (cond
+     ((find-font (font-spec :name "SF Mono"))
+      (set-face-attribute 'default nil :family "SF Mono" :height 130))
+     ((find-font (font-spec :name "Menlo"))
+      (set-face-attribute 'default nil :family "Menlo" :height 130))
+     ((find-font (font-spec :name "Monaco"))
+      (set-face-attribute 'default nil :family "Monaco" :height 130)))))
+
+;; 应用字体设置
+(if (daemonp)
+    (add-hook 'after-make-frame-functions
+              (lambda (frame)
+                (with-selected-frame frame
+                  (setup-sf-mono-font))))
+  (setup-sf-mono-font))
+
+(provide 'init-sfmono)
+;;; init-sfmono.el ends here
+(global-set-key (kbd "C-c s f") 'sfmono-font-info)
+(global-set-key (kbd "C-c s t") 'sfmono-test-ligatures)
+(global-set-key (kbd "C-c s r") 'setup-sfmono-complete)
+
+(provide 'init-sfmono)
+
+;;; init-sfmono.el ends here
+
+
+
+
+
+
+
+
+
+;;; init-version-control.el --- Version control configuration -*- lexical-binding: t -*-
+;;; Commentary:
+
+;;; Code:
+
+;; ========================================
+;; Magit - Git 集成
+;; ========================================
+
+(use-package magit
+  :ensure t)
+
+
+
+
+
+;;; init-version-control.el ends here
+
+
+
+
+
+;;; init-window.el --- Window management configuration -*- lexical-binding: t -*-
+;;; commentary:
+
+;; windo配置
+
+;;; Code:
+
+
+;;; init-window.el
+
+
+  ;; 自定义外观
+  (custom-set-faces
+   '(aw-leading-char-face
+     ((t (:foreground "#c800ff" :weight bold :height 2.5))))
+   '(aw-mode-line-face
+     ((t (:inherit mode-line-emphasis :weight bold))))
+   
+  ;; Dispatch菜单配置
+  (setq aw-dispatch-alist
+        '((?x aw-delete-window "Delete Window")
+          (?m aw-swap-window "Swap Windows")
+          (?M aw-move-window "Move Window")
+          (?j aw-switch-buffer-in-window "Switch Buffer")
+          (?n aw-flip-window)
+          (?u aw-switch-buffer-other-window "Switch Buffer Other Window")
+          (?c aw-split-window-vert "Split Vert")
+          (?v aw-split-window-horz "Split Horz")
+          (?t aw-transpose-frame "Transpose Frame")
+          (?? aw-show-dispatch-help)))
+  
+  (message "Ace Window 智能窗口切换已启用"))
+
+;;; init-window.el ends here
+
+
+
+;;; init-elpa.el --- Package management -*- lexical-binding: t -*-
+;;; Commentary:
+;; ELPA/MELPA 包管理配置
+
+;;; Code:
+
+(require 'package)
+
+;; ============================================
+;; 包源设置
+;; ============================================
+(setq package-archives
+      '(("melpa"  . "https://melpa.org/packages/")
+        ("gnu"    . "https://elpa.gnu.org/packages/")
+        ("nongnu" . "https://elpa.nongnu.org/nongnu/")))
+
+;;  中国大陆用户使用清华镜像（取消下面的注释）
+ (setq package-archives
+       '(("melpa"  . "https://mirrors.tuna.tsinghua.edu.cn/elpa/melpa/")
+       ("gnu"    . "https://mirrors.tuna.tsinghua.edu.cn/elpa/gnu/")
+("nongnu" . "https://mirrors.tuna.tsinghua.edu.cn/elpa/nongnu/")))
+
+;; ============================================
+;; 初始化
+;; ============================================
+(setq package-check-signature nil)
+(package-initialize)
+
+;; 刷新包列表
+(unless package-archive-contents
+  (package-refresh-contents))
+
+;; ============================================
+;; 安装 use-package
+;; ============================================
+(unless (package-installed-p 'use-package)
+  (package-refresh-contents)
+  (package-install 'use-package))
+
+(eval-when-compile
+  (require 'use-package))
+
+;; use-package 设置
+(setq use-package-always-ensure t
+      use-package-expand-minimally t
+      use-package-compute-statistics t
+      use-package-verbose nil)
+
+;; ============================================
+;; 辅助函数
+;; ============================================
+(defun require-package (package &optional min-version)
+  "安装并加载 PACKAGE"
+  (unless (package-installed-p package min-version)
+    (unless package-archive-contents
+      (package-refresh-contents))
+    (package-install package))
+  (require package))
+
+(defun maybe-require-package (package &optional min-version)
+  "尝试安装 PACKAGE，失败不报错"
+  (condition-case err
+      (require-package package min-version)
+    (error
+     (message "Failed to install %s: %s" package (error-message-string err))
+     nil)))
+
+;; ============================================
+;; 自动更新包
+;; ============================================
+(use-package auto-package-update
+  :config
+  (setq auto-package-update-delete-old-versions t
+        auto-package-update-hide-results t
+        auto-package-update-interval 7)
+  (auto-package-update-maybe))
+
+;; ============================================
+;; diminish：隐藏 minor mode
+;; ============================================
+(use-package diminish)
+
+(provide 'init-elpa)
+;;; init-elpa.el ends here
+
+
+

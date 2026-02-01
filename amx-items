@@ -1,0 +1,27 @@
+
+;; ----- amx-history -----
+(
+ c-ts-mode
+ treesit-install-language-grammar
+ nerd-icons-install-fonts
+ package-install
+ eval-region
+ treemacs-add-project
+ treemacs-remove-project-from-workspace
+)
+
+;; ----- amx-data -----
+(
+ (describe-key . 6)
+ (package-install . 11)
+ (projectile-invalidate-cache . 1)
+ (pdf-view-midnight-minor-mode . 2)
+ (rename-visited-file . 4)
+ (list-packages . 1)
+ (treemacs-add-project . 5)
+ (treemacs-remove-project-from-workspace . 3)
+ (eval-region . 3)
+ (nerd-icons-install-fonts . 2)
+ (treesit-install-language-grammar . 1)
+ (c-ts-mode . 1)
+)

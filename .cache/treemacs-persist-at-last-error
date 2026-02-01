@@ -1,0 +1,18 @@
+# State when last error occurred on 2025-12-23 20:32:02
+# Error was (error Command attempted to use minibuffer while in minibuffer)
+
+* Default
+** Book_Resources
+ - path :: /Volumes/Files/Book_Resources
+** Cpp
+ - path :: /Volumes/Files/Project/Cpp
+** lisp
+ - path :: ~/.emacs.d/lisp
+** Docker
+ - path :: /Volumes/Files/Project/Docker
+** python
+ - path :: /Volumes/Files/Project/python
+** 文革
+ - path :: /Volumes/Files/文革
+** 论文
+ - path :: /Volumes/Files/论文
